@@ -67,6 +67,7 @@ export function initDraw() {
   liveLayer.addTo(map);
   registerOverlay('drawings', 'Mina ritningar', '', (v) => { savedOn = v; if (v) { savedLayer.addTo(map); drawSaved(); } else map.removeLayer(savedLayer); });
   buildToolbar();
+  initFreehand();
 }
 
 // Ritverktyget är ett verktygsfält som kan vara öppet utan valt verktyg.
@@ -84,6 +85,8 @@ export function setMode(m, force = false) {
   if (!force && mode && pts.length && mode !== 'measure' && mode !== m && !confirm('Avbryta pågående ritning?')) return;
   mode = m; pts = [];
   if (m && m !== 'route') map.doubleClickZoom.disable(); else map.doubleClickZoom.enable();
+  // Yta ritas på fri hand: kartan flyttas inte med ett finger (nyp med två för att zooma/flytta)
+  if (m === 'polygon') map.dragging.disable(); else map.dragging.enable();
   $('#drawBar').classList.toggle('hidden', !barOpen);
   syncBar();
   drawLive();
@@ -103,7 +106,69 @@ export function drawTap(latlng) {
   const p = { lat: latlng.lat, lon: latlng.lng ?? latlng.lon };
   if (mode === 'point') { savePoint(p); return; }
   if (mode === 'field') { addFieldAt(p, () => setMode(null, true)); return; }
+  if (mode === 'polygon') return; // ytor ritas på fri hand (initFreehand)
   pts.push(p); drawLive();
+}
+
+// ---------- frihandsritning av ytor ----------
+// Ett finger (eller musen) ritar ytans kant; när man släpper stängs ytan och förenklas till färre hörn.
+// Två fingrar avbryter strecket (så att man kan nypa för att zooma). Rita igen för att börja om.
+function initFreehand() {
+  const el = map.getContainer();
+  let stroke = null, saved = null;
+  const blocked = (t) => t.closest?.('.leaflet-control, #drawBar, .leaflet-popup');
+  const toLL = (q) => { const l = map.containerPointToLatLng(q); return { lat: l.lat, lon: l.lng }; };
+  const start = (p) => { saved = pts; stroke = [p]; };
+  const move = (p) => {
+    if (p.distanceTo(stroke[stroke.length - 1]) < 4) return;
+    stroke.push(p); pts = stroke.map(toLL); drawLive(true);
+  };
+  const finish = () => {
+    const s = stroke; stroke = null;
+    if (s.length < 6) { pts = saved || []; drawLive(); return; } // för kort: inget streck
+    pts = simplify(s, 3).map(toLL); drawLive();
+  };
+  const cancel = () => { if (stroke) { stroke = null; pts = saved || []; drawLive(); } };
+  // fingrar (iPad/telefon): touch-händelser
+  el.addEventListener('touchstart', (e) => {
+    if (mode !== 'polygon' || blocked(e.target)) return;
+    if (e.touches.length > 1) { cancel(); return; } // två fingrar: nyp för att zooma
+    start(map.mouseEventToContainerPoint(e.touches[0])); e.preventDefault(); e.stopPropagation();
+  }, { capture: true, passive: false });
+  el.addEventListener('touchmove', (e) => {
+    if (!stroke || mode !== 'polygon') return;
+    if (e.touches.length > 1) { cancel(); return; }
+    move(map.mouseEventToContainerPoint(e.touches[0])); e.preventDefault(); e.stopPropagation();
+  }, { capture: true, passive: false });
+  el.addEventListener('touchend', (e) => { if (stroke && !e.touches.length) { finish(); e.preventDefault(); e.stopPropagation(); } }, { capture: true, passive: false });
+  el.addEventListener('touchcancel', cancel, true);
+  // mus och penna: pekarhändelser (fingrar hanteras ovan)
+  el.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch' || mode !== 'polygon' || blocked(e.target)) return;
+    start(map.mouseEventToContainerPoint(e));
+    try { el.setPointerCapture(e.pointerId); } catch { /* ignoreras */ }
+    e.preventDefault(); e.stopPropagation();
+  }, true);
+  el.addEventListener('pointermove', (e) => { if (stroke && e.pointerType !== 'touch' && mode === 'polygon') { move(map.mouseEventToContainerPoint(e)); e.preventDefault(); e.stopPropagation(); } }, true);
+  el.addEventListener('pointerup', (e) => { if (stroke && e.pointerType !== 'touch') { finish(); e.preventDefault(); e.stopPropagation(); } }, true);
+  el.addEventListener('pointercancel', (e) => { if (e.pointerType !== 'touch') cancel(); }, true);
+}
+/** Ramer–Douglas–Peucker: färre punkter med samma form (tol i pixlar) */
+function simplify(p, tol) {
+  if (p.length < 3) return p;
+  const keep = new Array(p.length).fill(false); keep[0] = keep[p.length - 1] = true;
+  const stack = [[0, p.length - 1]];
+  while (stack.length) {
+    const [a, b] = stack.pop(); let idx = -1, md = tol;
+    for (let i = a + 1; i < b; i++) {
+      const A = p[a], B = p[b], P = p[i], dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy);
+      // sluten form (start ≈ slut): avstånd till punkten i stället för till linjen
+      const d = len < 1 ? Math.hypot(P.x - A.x, P.y - A.y) : Math.abs(dy * P.x - dx * P.y + B.x * A.y - B.y * A.x) / len;
+      if (d > md) { md = d; idx = i; }
+    }
+    if (idx > 0) { keep[idx] = true; stack.push([a, idx], [idx, b]); }
+  }
+  return p.filter((_, i) => keep[i]);
 }
 
 // ---------- verktygsfält ----------
@@ -121,7 +186,7 @@ function buildToolbar() {
     <div id="drawReadout"></div>`;
   $('#mapwrap').appendChild(bar);
   bar.querySelectorAll('[data-mode]').forEach((b) => b.onclick = () => setMode(b.dataset.mode));
-  $('#dUndo').onclick = () => { if (mode === 'route') { drawActions.routeUndo(); readout(); return; } pts.pop(); drawLive(); };
+  $('#dUndo').onclick = () => { if (mode === 'route') { drawActions.routeUndo(); readout(); return; } if (mode === 'polygon') pts = []; else pts.pop(); drawLive(); };
   $('#dOwn').onclick = () => {
     const o = drawActions.ownPos();
     if (!o) { toast('Ingen GPS-position — starta GPS först'); return; }
@@ -137,15 +202,16 @@ function buildToolbar() {
 
 // ---------- pågående ritning ----------
 const vIcon = (i) => L.divIcon({ className: '', iconSize: [22, 22], iconAnchor: [11, 11], html: `<div class="dvert">${i + 1}</div>` });
-function drawLive() {
+function drawLive(drawing = false) {
   liveLayer.clearLayers();
   const col = COLORS[mode] || '#ff375f';
   if (pts.length > 1) {
     const path = mode === 'polygon' ? [...pts, pts[0]] : pts;
-    if (mode === 'polygon' && pts.length > 2) L.polygon(pts.map(ll), { pane: 'route', color: col, weight: 3, fillOpacity: 0.15, interactive: false }).addTo(liveLayer);
+    if (mode === 'polygon' && drawing) L.polyline(pts.map(ll), { pane: 'route', color: col, weight: 3, interactive: false }).addTo(liveLayer); // pågående streck
+    else if (mode === 'polygon' && pts.length > 2) L.polygon(pts.map(ll), { pane: 'route', color: col, weight: 3, fillOpacity: 0.15, interactive: false }).addTo(liveLayer);
     else L.polyline(path.map(ll), { pane: 'route', color: col, weight: 4, dashArray: mode === 'measure' ? '8 6' : null, interactive: false }).addTo(liveLayer);
     // sträcketiketter
-    for (let i = 1; i < path.length; i++) {
+    for (let i = 1; i < path.length && mode !== 'polygon'; i++) { // frihandsytor: inga sträcketiketter
       const a = path[i - 1], b = path[i];
       const px = map.latLngToContainerPoint(ll(a)).distanceTo(map.latLngToContainerPoint(ll(b)));
       if (px < 90) continue;
@@ -154,7 +220,7 @@ function drawLive() {
         .setLatLng(ll(m)).setContent(`${segLen(d)} · ${magBrg(a, b)}°M`).addTo(liveLayer);
     }
   }
-  pts.forEach((p, i) => {
+  if (mode !== 'polygon') pts.forEach((p, i) => { // frihandsytor har inga numrerade hörn
     const mk = L.marker(ll(p), { icon: vIcon(i), draggable: true, pane: 'routeIcons', bubblingMouseEvents: false }).addTo(liveLayer);
     mk.on('drag', () => { const q = mk.getLatLng(); p.lat = q.lat; p.lon = q.lng; readout(); });
     mk.on('dragend', drawLive);
@@ -169,7 +235,7 @@ export function readout() {
   if (!mode) { el.innerHTML = '<span class="muted">Välj ett verktyg ovan.</span>'; return; }
   if (mode === 'route') { el.innerHTML = drawActions.routeSummary() || '<span class="muted">Tryck på kartan för att lägga till brytpunkter. Tryck nära ett fält för att fästa vid det.</span>'; return; }
   const hint = { measure: 'Tryck på kartan för att mäta. Dra punkterna för att justera.', line: 'Tryck för att lägga till punkter i linjen.',
-    polygon: 'Tryck för att lägga till hörn. Tryck på punkt 1 eller Spara för att avsluta.', point: 'Tryck på kartan för att placera en punkt.',
+    polygon: 'Rita ytans kant med fingret. Släpp så stängs ytan. Rita igen för att börja om, och tryck Spara när du är nöjd.', point: 'Tryck på kartan för att placera en punkt.',
     field: 'Tryck på kartan där fältet ligger. Fältet delas med alla Ultranav-piloter.' }[mode] || '';
   if (pts.length < 2) { el.innerHTML = `<span class="muted">${hint}</span>`; return; }
   const total = lengthNM(pts);
@@ -186,7 +252,7 @@ function finish() {
   if (mode === 'route') { toast('Rutten är sparad'); setMode(null); return; }
   if (mode === 'point' || mode === 'field') { setMode(null); return; }
   const min = mode === 'polygon' ? 3 : 2;
-  if (pts.length < min) { toast(mode === 'polygon' ? 'En yta behöver minst tre hörn' : 'Lägg till minst två punkter'); return; }
+  if (pts.length < min) { toast(mode === 'polygon' ? 'Rita ytans kant med fingret först' : 'Lägg till minst två punkter'); return; }
   const type = mode === 'measure' ? 'line' : mode;
   const n = drawings.filter((f) => f.type === type).length + 1;
   const name = prompt('Namn:', `${type === 'polygon' ? 'Yta' : 'Linje'} ${n}`);
