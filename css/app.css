@@ -96,6 +96,8 @@ a { color: var(--accent); }
 body.night #map { background: #111; }
 body.night .leaflet-tile-pane { filter: sepia(1) saturate(3) hue-rotate(-40deg) brightness(.55); }
 .leaflet-gl-layer { pointer-events: none; }
+/* Eget spår, vektor och glidcirkel tar inte emot tryck: annars täcker deras canvas ritningarna under */
+.leaflet-ownPath-pane, .leaflet-ownPath-pane canvas { pointer-events: none !important; }
 .leaflet-container { font: inherit; }
 .leaflet-control-attribution { font-size: 10px; max-width: 60vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
