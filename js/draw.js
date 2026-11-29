@@ -4,7 +4,8 @@ import { settings, distOut, distUnit, fmtDist } from './settings.js';
 import { icon, ic } from './icons.js';
 import * as lib from './library.js';
 import { addFieldAt } from './fields.js';
-import { distNM, bearing, norm360, fmtDeg, fmtLatLon, esc, store, toast, download, $, interp } from './util.js';
+import { distNM, bearing, norm360, fmtDeg, fmtLatLon, esc, store, toast, download, $, interp, modal } from './util.js';
+import { isBeta } from './beta.js';
 
 const R_M = 6371008.8;
 // Ritningarna lagras i biblioteket (synkas med kontot); här hålls en arbetslista i minnet
@@ -126,7 +127,19 @@ function initFreehand() {
   const finish = () => {
     const s = stroke; stroke = null;
     if (s.length < 6) { pts = saved || []; drawLive(); return; } // för kort: inget streck
-    pts = simplify(s, 3).map(toLL); drawLive();
+    const line = simplify(s, 3);
+    // Beta (admin): ett öppet streck tvärs över en sparad yta kan dela den i två
+    if (isBeta() && savedOn && line[0].distanceTo(line[line.length - 1]) > 40) {
+      for (const f of drawings) {
+        if (f.type !== 'polygon') continue;
+        const parts = splitRing(f.coords.map((c) => map.latLngToContainerPoint(ll(c))), line);
+        if (!parts) continue;
+        pts = line.map(toLL); drawLive(true);
+        askSplit(f, parts.map((r) => r.map(toLL)), () => { pts = saved || []; drawLive(); }, () => { pts = line.map(toLL); drawLive(); });
+        return;
+      }
+    }
+    pts = line.map(toLL); drawLive();
   };
   const cancel = () => { if (stroke) { stroke = null; pts = saved || []; drawLive(); } };
   // fingrar (iPad/telefon): touch-händelser
@@ -153,6 +166,62 @@ function initFreehand() {
   el.addEventListener('pointerup', (e) => { if (stroke && e.pointerType !== 'touch') { finish(); e.preventDefault(); e.stopPropagation(); } }, true);
   el.addEventListener('pointercancel', (e) => { if (e.pointerType !== 'touch') cancel(); }, true);
 }
+/** Fråga om ytan ska delas längs strecket. done: efter delning, keep: rita i stället en ny yta av strecket. */
+function askSplit(f, parts, done, keep) {
+  const areas = parts.map((r) => fmtArea(areaM2(r)));
+  modal(`<h3>Dela ytan?</h3><p>Strecket går tvärs över <b>${esc(f.name)}</b>. Vill du dela den i två ytor (${areas.join(' och ')})?</p>
+    <div class="btnrow"><button class="btn primary" id="splitYes">Dela ytan</button><button class="btn" id="splitNo">Nej, rita en ny yta</button></div>`);
+  $('#splitYes').onclick = () => {
+    $('#modal').classList.add('hidden');
+    const i = drawings.findIndex((x) => x.id === f.id);
+    if (i >= 0) { lib.remove('drawing', f.id); drawings.splice(i, 1); }
+    parts.forEach((coords, k) => {
+      const n = { id: lib.newId(), type: 'polygon', name: `${f.name} (${k + 1})`, coords, color: f.color };
+      drawings.push(n); saveOne(n);
+    });
+    drawSaved(); emit(); done();
+    toast(`${f.name} är delad i två ytor`);
+  };
+  $('#splitNo').onclick = () => { $('#modal').classList.add('hidden'); keep(); };
+}
+
+/** Dela en ring (punkter i skärmkoordinater) längs en linje som skär kanten minst två gånger.
+ *  Den första biten av linjen som går in i och ut ur ytan blir snittet. Returnerar två ringar eller null. */
+function splitRing(ring, line) {
+  const n = ring.length;
+  if (n < 3) return null;
+  const hits = []; // { li (linjens segment), t (läge på segmentet), e (kantens index), u (läge på kanten), p }
+  for (let li = 0; li < line.length - 1; li++) {
+    const a = line[li], b = line[li + 1], segHits = [];
+    for (let e = 0; e < n; e++) {
+      const c = ring[e], d = ring[(e + 1) % n];
+      const r = { x: b.x - a.x, y: b.y - a.y }, s = { x: d.x - c.x, y: d.y - c.y };
+      const den = r.x * s.y - r.y * s.x;
+      if (Math.abs(den) < 1e-9) continue;
+      const t = ((c.x - a.x) * s.y - (c.y - a.y) * s.x) / den, u = ((c.x - a.x) * r.y - (c.y - a.y) * r.x) / den;
+      if (t >= 0 && t <= 1 && u >= 0 && u < 1) segHits.push({ li, t, e, u, p: L.point(a.x + r.x * t, a.y + r.y * t) });
+    }
+    segHits.sort((x, y) => x.t - y.t);
+    hits.push(...segHits);
+    if (hits.length >= 2) break;
+  }
+  if (hits.length < 2) return null;
+  const [h1, h2] = hits;
+  const inner = line.slice(h1.li + 1, h2.li + 1); // linjens punkter mellan de två skärningarna
+  const cut = [h1.p, ...inner, h2.p];
+  const walk = (from, fromU, to, toU) => { // ringens hörn framåt från kant 'from' till kant 'to'
+    const out = [];
+    if (from === to && fromU < toU) return out; // samma kant och redan framme
+    let k = (from + 1) % n;
+    out.push(ring[k]);
+    while (k !== to) { k = (k + 1) % n; out.push(ring[k]); }
+    return out;
+  };
+  const A = [...cut, ...walk(h2.e, h2.u, h1.e, h1.u)];
+  const B = [...[...cut].reverse(), ...walk(h1.e, h1.u, h2.e, h2.u)];
+  return A.length >= 3 && B.length >= 3 ? [A, B] : null;
+}
+
 /** Ramer–Douglas–Peucker: färre punkter med samma form (tol i pixlar) */
 function simplify(p, tol) {
   if (p.length < 3) return p;
