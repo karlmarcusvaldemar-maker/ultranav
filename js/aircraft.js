@@ -71,6 +71,20 @@ export const SYMBOLS = {
     <rect x="37.7" y="19.3" width=".8" height="1" fill="#ffe39a" stroke="none"/><rect x="2.6" y="17.6" width=".8" height="2" fill="#d9534f" stroke="none"/>
     <circle cx="10.5" cy="22.9" r="2.9" fill="#1b1b1b"/><circle cx="10.5" cy="22.9" r="1.8" fill="#c9c9c9" stroke="none"/><path d="M10.5 21.4 Q11.4 22.15 10.5 22.9 M11.8 23.65 Q10.65 23.75 10.5 22.9 M9.2 23.65 Q9.45 22.6 10.5 22.9" fill="none" stroke="#555" stroke-width=".45"/>
     <circle cx="30.4" cy="22.9" r="2.9" fill="#1b1b1b"/><circle cx="30.4" cy="22.9" r="1.8" fill="#c9c9c9" stroke="none"/><path d="M30.4 21.4 Q31.3 22.15 30.4 22.9 M31.7 23.65 Q30.55 23.75 30.4 22.9 M29.1 23.65 Q29.35 22.6 30.4 22.9" fill="none" stroke="#555" stroke-width=".45"/>` },
+  skoter: { name: 'Skoter', vb: '0 0 40 40', profile: true, body: `
+    <g transform="translate(20.5 28) scale(.7)">
+    <rect x="-16" y="-3" width="21" height="5.5" rx="2.75" fill="#1b2633" stroke="none"/>
+    <circle cx="-13" cy="-0.2" r="1.6" fill="#5d6b7a" stroke="none"/><circle cx="-5.5" cy="-0.2" r="1.6" fill="#5d6b7a" stroke="none"/><circle cx="2" cy="-0.2" r="1.6" fill="#5d6b7a" stroke="none"/>
+    <path d="M15 -3 L16 3 M9 3.2 H23 Q27 3.2 27.5 0" fill="none" stroke="#1b2633" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M-16 -3 L-15 -8 H-1 L7 -11 L16 -10.5 L23 -6 L23.5 -2.5 L15 -2 L5 -3 Z" stroke-width="1.2"/>
+    <path d="M-14 -5.2 H4 L14 -6.5 L21 -5" fill="none" stroke="#f4f0e6" stroke-width="1"/>
+    <path d="M6 -11 L9 -16.5 L12.5 -16 L11 -10.8 Z" fill="#a9d4ee" stroke="none"/>
+    <path d="M-15 -8 L-15 -10 Q-8 -11.5 -1 -10 L-1 -8 Z" fill="#11161d" stroke="none"/>
+    <path d="M-9 -10 L-5 -19.5 Q-2 -21 1 -19 L1 -10 Z" stroke-width="1"/>
+    <path d="M-1 -17.5 L6 -13.5 L9 -13 M-8 -10 L-3 -6.5 L3 -6.5" fill="none" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="-2" cy="-22.5" r="3.2" stroke-width="1"/><path d="M-0.5 -24 L1.8 -23.2 L1.6 -21.2 L-0.5 -21.6 Z" fill="#11161d" stroke="none"/>
+    <circle cx="22.5" cy="-6" r="1.5" fill="#ffe39a" stroke="none"/><rect x="-16.6" y="-7.4" width="1.6" height="2" rx=".5" fill="#d9534f" stroke="none"/>
+    </g>` },
 };
 export const DEFAULT_SYMBOL = 'experimental';
 export const symbolOf = (id) => SYMBOLS[id] || SYMBOLS[DEFAULT_SYMBOL];

@@ -115,7 +115,7 @@ function askLanded() {
 
 // ---------- start och avslut ----------
 export function startFlight() {
-  if (f || isCar()) return; // bilar loggas inte
+  if (f || isCar()) return; // bilar och skoter loggas inte
   const p = nav.pos;
   const t0 = fastSince && p && p.t - fastSince < PRE_MS ? fastSince : null;
   f = { start: t0 ?? p?.t ?? Date.now(), takeoff: t0, landing: null, lastAir: t0, air: !!t0, belowSince: null };
@@ -219,7 +219,7 @@ export function renderFlightCard(el) {
       ${st.takeoff ? `<span>Start</span><b>${utc(st.takeoff)}</b>` : ''}
       <span>Sträcka</span><b>${fmtDist(st.dist)}</b></div>
     <div class="btnrow"><button class="btn primary" id="flEnd">${ic('check')}Avsluta flygning</button><button class="btn" id="flDrop">Avbryt loggning</button></div>`
-    : isCar() ? '<div class="muted">Med en bil som symbol loggas inga flygningar.</div>'
+    : isCar() ? '<div class="muted">Med en bil eller skoter som symbol loggas inga flygningar.</div>'
     : `<div class="btnrow"><button class="btn primary" id="flStart">${ic('play')}Starta loggning</button></div>`}`;
   $('#flStart', el)?.addEventListener('click', () => { startFlight(); renderFlightCard(el); });
   $('#flEnd', el)?.addEventListener('click', () => { if (!flightState()?.air || confirm('Du verkar vara i luften. Avsluta flygningen ändå?')) finishFlight(); });
