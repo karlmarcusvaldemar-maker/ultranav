@@ -23,7 +23,24 @@ let lastT = 0, stillSince = null, fastSince = null, declined = false, askedLande
 const trail = L.polyline([], { pane: 'ownPath', color: '#7048e8', weight: 4, opacity: 0.85, interactive: false });
 const listeners = new Set();
 export const onFlight = (fn) => listeners.add(fn);
-const emit = () => listeners.forEach((fn) => fn());
+const emit = () => { syncStop(); listeners.forEach((fn) => fn()); };
+/** Liten knapp på kartan medan loggningen pågår: "Avsluta loggning" (frågar först) */
+function syncStop() {
+  let el = $('#flightStop');
+  if (!f) { el?.remove(); return; }
+  if (el) return;
+  el = document.createElement('button');
+  el.id = 'flightStop'; el.type = 'button';
+  el.innerHTML = '<span class="rec"></span>Avsluta loggning';
+  $('#mapwrap').appendChild(el);
+  L.DomEvent.disableClickPropagation(el);
+  el.onclick = () => {
+    modal(`<h3>Avsluta loggningen?</h3><p>Flygningen avslutas och du får en sammanfattning att spara i loggboken.</p>
+      <div class="btnrow ownbtns"><button class="btn primary" id="stopYes">Ja, avsluta</button><button class="btn" id="stopNo">Fortsätt logga</button></div>`);
+    $('#stopYes').onclick = () => { $('#modal').classList.add('hidden'); finishFlight(); };
+    $('#stopNo').onclick = () => $('#modal').classList.add('hidden');
+  };
+}
 const isCar = () => !!symbolOf(settings.ownSymbol).profile;
 /** Starthastighet för loggning: fast 30 kt, går inte att ändra */
 const airKt = () => 30;
@@ -34,6 +51,7 @@ export const flightState = () => f && { ...f, pts: pts.length, dist: trackDist(p
 
 export async function initFlight() {
   trail.addTo(map);
+  syncStop();
   if (f) {
     pts = (await idb.get('flightlog')) || []; trail.setLatLngs(pts.map((p) => [p.lat, p.lon]));
     if (!nav.tracking) startGps(); // appen laddades om under en flygning: fortsätt logga
