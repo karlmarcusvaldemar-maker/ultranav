@@ -738,6 +738,17 @@ details.about { margin-top: 8px; }
 details.about summary { cursor: pointer; color: var(--muted); font-size: calc(14px * var(--ts, 1)); padding: 8px 0; }
 
 #flightBar .info b { font-size: calc(17px * var(--ts, 1)); }
+/* liten knapp medan loggningen pågår; göms när en fråga visas på samma plats */
+#flightStop { position: absolute; z-index: 950; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border-radius: 999px; background: var(--panel); color: var(--text); border: 1px solid var(--line-strong); box-shadow: var(--shadow);
+  font: inherit; font-size: calc(14px * var(--ts, 1)); font-weight: 600; cursor: pointer; }
+#flightStop .rec { width: 10px; height: 10px; border-radius: 50%; background: #e03131; animation: recblink 2s ease-in-out infinite; }
+@keyframes recblink { 50% { opacity: .35; } }
+#mapwrap:has(#flightBar) #flightStop { display: none; }
+/* rutor med egna knappar behöver inte Stäng */
+.modalbox:has(.ownbtns) .modalbtns { display: none; }
+body.phone #flightStop { bottom: calc(96px + var(--safeB)); }
+body.phone.tools-hidden #flightStop { bottom: 36px; }
 .kv.fsum { margin: 6px 0 8px; }
 
 /* låst ruta (sammanfattning efter flygning): stängs bara med rutans egna knappar */
