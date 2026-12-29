@@ -95,19 +95,26 @@ export const SYMBOLS = {
     <path d="M4.4 21 L6.1 20.4" fill="none" stroke-width="1.2" stroke-linecap="round"/>
     <path d="M6.2 25.4 V20.6 Q6.2 19.8 5.4 19.8" fill="none" stroke="#1b2633" stroke-width="1.1" stroke-linecap="round"/>
     <circle cx="3.9" cy="17.6" r="1.9" stroke-width=".8"/><path d="M4.6 16.4 L5.9 17 L5.7 18.4 L4.6 18.2 Z" fill="#11161d" stroke="none"/>
-    <g fill="#7a8693" stroke="#11161d" stroke-width=".55" stroke-linejoin="round">
-      <path d="M17 25.8 L15.6 29.6 M18.4 25.8 L19.6 29.6 M22 25.8 L21.2 29.6 M22.8 25.6 L24.8 29" fill="none" stroke="#7a8693" stroke-width="1.1" stroke-linecap="round"/>
-      <path d="M16.4 24.4 Q16.2 22.6 18 22.4 L22.6 22.4 L23.6 21.2 L23.8 19.4 L24.8 20.6 L26.2 21 L27.3 22 L26.6 22.8 L25 23 Q24.4 25.4 22.6 25.9 L18 26.1 Q16.6 26 16.4 24.4 Z"/>
-      <path d="M16.6 23.4 Q14.8 22.2 15.8 20.8 Q16.8 20.2 17 21.6" fill="none" stroke="#7a8693" stroke-width="1.1" stroke-linecap="round"/>
-      <path d="M23.6 23.4 Q24.4 24.6 23.2 25.6 L22 25.6 Q23.4 24.4 23.6 23.4 Z" fill="#f4f0e6" stroke="none"/>
+    <g transform="translate(15.0 0)" stroke="#11161d" stroke-width=".5" stroke-linejoin="round">
+      <path d="M2.2 25.6 L1.3 29.6 M3.4 25.8 L4.3 29.6 M7.6 25.8 L7.1 29.6 M8.7 25.6 L10 29.2" fill="none" stroke="#11161d" stroke-width="1.9" stroke-linecap="round"/>
+      <path d="M2.2 25.6 L1.3 29.6 M3.4 25.8 L4.3 29.6 M7.6 25.8 L7.1 29.6 M8.7 25.6 L10 29.2" fill="none" stroke="#f1ede4" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M1 24.6 Q0.8 22 3 21.6 L7.4 21.4 Q8 19.6 9 19 L9.2 17.7 L9.9 18.7 L10.5 18.8 Q11.4 19.4 11.8 20.4 L12.4 20.9 L12.2 21.6 L10.8 21.9 Q10 22.6 9.6 24 Q9 26 7.6 26.2 L3 26.3 Q1.2 26.2 1 24.6 Z" fill="#f1ede4"/>
+      <path d="M1.25 23.4 Q1.1 21.95 3 21.75 L7.5 21.55 Q8.1 19.75 9.05 19.15 L9.25 18.1 L9.85 18.9 L10.5 19 Q11 19.3 11.15 19.8 L10.2 20.25 Q9.4 20.6 8.9 21.8 Q8.2 23.3 6 23.5 L2.6 23.7 Z" fill="#4a5562" stroke="none"/>
+      <path d="M1.6 22.6 Q-0.6 20.6 1 18.9 Q3.2 17.9 3.7 20.3 Q2.8 19.5 2.1 20.4 Q1.9 21.5 2.4 22.2 Z" fill="#4a5562"/>
+      <path d="M1.5 21.5 Q0.6 20.4 1.4 19.6" fill="none" stroke="#f1ede4" stroke-width=".45" stroke-linecap="round"/>
+      <circle cx="10.45" cy="19.95" r=".38" fill="#11161d" stroke="none"/><circle cx="12.3" cy="21.05" r=".4" fill="#11161d" stroke="none"/>
+      <rect x="4.3" y="21.6" width=".8" height="4.6" stroke="none"/>
     </g>
-    <g transform="translate(11.4 0)" fill="#7a8693" stroke="#11161d" stroke-width=".55" stroke-linejoin="round">
-      <path d="M17 25.8 L15.6 29.6 M18.4 25.8 L19.6 29.6 M22 25.8 L21.2 29.6 M22.8 25.6 L24.8 29" fill="none" stroke="#7a8693" stroke-width="1.1" stroke-linecap="round"/>
-      <path d="M16.4 24.4 Q16.2 22.6 18 22.4 L22.6 22.4 L23.6 21.2 L23.8 19.4 L24.8 20.6 L26.2 21 L27.3 22 L26.6 22.8 L25 23 Q24.4 25.4 22.6 25.9 L18 26.1 Q16.6 26 16.4 24.4 Z"/>
-      <path d="M16.6 23.4 Q14.8 22.2 15.8 20.8 Q16.8 20.2 17 21.6" fill="none" stroke="#7a8693" stroke-width="1.1" stroke-linecap="round"/>
-      <path d="M23.6 23.4 Q24.4 24.6 23.2 25.6 L22 25.6 Q23.4 24.4 23.6 23.4 Z" fill="#f4f0e6" stroke="none"/>
-    </g>
-    <rect x="18.25" y="22.4" width=".75" height="3.6" stroke="none"/><rect x="29.65" y="22.4" width=".75" height="3.6" stroke="none"/>` },
+    <g transform="translate(26.6 0)" stroke="#11161d" stroke-width=".5" stroke-linejoin="round">
+      <path d="M2.2 25.6 L1.3 29.6 M3.4 25.8 L4.3 29.6 M7.6 25.8 L7.1 29.6 M8.7 25.6 L10 29.2" fill="none" stroke="#11161d" stroke-width="1.9" stroke-linecap="round"/>
+      <path d="M2.2 25.6 L1.3 29.6 M3.4 25.8 L4.3 29.6 M7.6 25.8 L7.1 29.6 M8.7 25.6 L10 29.2" fill="none" stroke="#f1ede4" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M1 24.6 Q0.8 22 3 21.6 L7.4 21.4 Q8 19.6 9 19 L9.2 17.7 L9.9 18.7 L10.5 18.8 Q11.4 19.4 11.8 20.4 L12.4 20.9 L12.2 21.6 L10.8 21.9 Q10 22.6 9.6 24 Q9 26 7.6 26.2 L3 26.3 Q1.2 26.2 1 24.6 Z" fill="#f1ede4"/>
+      <path d="M1.25 23.4 Q1.1 21.95 3 21.75 L7.5 21.55 Q8.1 19.75 9.05 19.15 L9.25 18.1 L9.85 18.9 L10.5 19 Q11 19.3 11.15 19.8 L10.2 20.25 Q9.4 20.6 8.9 21.8 Q8.2 23.3 6 23.5 L2.6 23.7 Z" fill="#4a5562" stroke="none"/>
+      <path d="M1.6 22.6 Q-0.6 20.6 1 18.9 Q3.2 17.9 3.7 20.3 Q2.8 19.5 2.1 20.4 Q1.9 21.5 2.4 22.2 Z" fill="#4a5562"/>
+      <path d="M1.5 21.5 Q0.6 20.4 1.4 19.6" fill="none" stroke="#f1ede4" stroke-width=".45" stroke-linecap="round"/>
+      <circle cx="10.45" cy="19.95" r=".38" fill="#11161d" stroke="none"/><circle cx="12.3" cy="21.05" r=".4" fill="#11161d" stroke="none"/>
+      <rect x="4.3" y="21.6" width=".8" height="4.6" stroke="none"/>
+    </g>` },
 };
 export const DEFAULT_SYMBOL = 'experimental';
 export const symbolOf = (id) => SYMBOLS[id] || SYMBOLS[DEFAULT_SYMBOL];
