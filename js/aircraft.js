@@ -85,6 +85,36 @@ export const SYMBOLS = {
     <circle cx="-2" cy="-22.5" r="3.2" stroke-width="1"/><path d="M-0.5 -24 L1.8 -23.2 L1.6 -21.2 L-0.5 -21.6 Z" fill="#11161d" stroke="none"/>
     <circle cx="22.5" cy="-6" r="1.5" fill="#ffe39a" stroke="none"/><rect x="-16.6" y="-7.4" width="1.6" height="2" rx=".5" fill="#d9534f" stroke="none"/>
     </g>` },
+  hundspann: { name: 'Hundspann', vb: '0 0 40 40', profile: true, body: `
+    <path d="M1.5 30 H13.5 Q16 30 16.3 27.6" fill="none" stroke="#1b2633" stroke-width="1.1" stroke-linecap="round"/>
+    <path d="M5 25.2 H14.6 L13.4 28.2 H5.6 Z" stroke-width=".9"/>
+    <path d="M7 28.2 V30 M11.5 28.2 V30" stroke="#1b2633" stroke-width=".8"/>
+    <path d="M15.4 26.2 L19 25.6 H23.5 M27 25.4 H30.5" fill="none" stroke="#1b2633" stroke-width=".7"/>
+    <path d="M2.4 30 L2.6 25.6 M4 30 L4.3 25.6" fill="none" stroke="#11161d" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M1.6 25.8 Q1.4 21.8 2.6 19.6 L5 19.8 Q5.6 22.4 5.2 25.8 Z" stroke-width=".8"/>
+    <path d="M4.4 21 L6.1 20.4" fill="none" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M6.2 25.4 V20.6 Q6.2 19.8 5.4 19.8" fill="none" stroke="#1b2633" stroke-width="1.1" stroke-linecap="round"/>
+    <circle cx="3.9" cy="17.6" r="1.9" stroke-width=".8"/><path d="M4.6 16.4 L5.9 17 L5.7 18.4 L4.6 18.2 Z" fill="#11161d" stroke="none"/>
+    <g transform="translate(15.0 0)" stroke="#11161d" stroke-width=".5" stroke-linejoin="round">
+      <path d="M2.2 25.6 L1.3 29.6 M3.4 25.8 L4.3 29.6 M7.6 25.8 L7.1 29.6 M8.7 25.6 L10 29.2" fill="none" stroke="#11161d" stroke-width="1.9" stroke-linecap="round"/>
+      <path d="M2.2 25.6 L1.3 29.6 M3.4 25.8 L4.3 29.6 M7.6 25.8 L7.1 29.6 M8.7 25.6 L10 29.2" fill="none" stroke="#f1ede4" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M1 24.6 Q0.8 22 3 21.6 L7.4 21.4 Q8 19.6 9 19 L9.2 17.7 L9.9 18.7 L10.5 18.8 Q11.4 19.4 11.8 20.4 L12.4 20.9 L12.2 21.6 L10.8 21.9 Q10 22.6 9.6 24 Q9 26 7.6 26.2 L3 26.3 Q1.2 26.2 1 24.6 Z" fill="#f1ede4"/>
+      <path d="M1.25 23.4 Q1.1 21.95 3 21.75 L7.5 21.55 Q8.1 19.75 9.05 19.15 L9.25 18.1 L9.85 18.9 L10.5 19 Q11 19.3 11.15 19.8 L10.2 20.25 Q9.4 20.6 8.9 21.8 Q8.2 23.3 6 23.5 L2.6 23.7 Z" fill="#4a5562" stroke="none"/>
+      <path d="M1.6 22.6 Q-0.6 20.6 1 18.9 Q3.2 17.9 3.7 20.3 Q2.8 19.5 2.1 20.4 Q1.9 21.5 2.4 22.2 Z" fill="#4a5562"/>
+      <path d="M1.5 21.5 Q0.6 20.4 1.4 19.6" fill="none" stroke="#f1ede4" stroke-width=".45" stroke-linecap="round"/>
+      <circle cx="10.45" cy="19.95" r=".38" fill="#11161d" stroke="none"/><circle cx="12.3" cy="21.05" r=".4" fill="#11161d" stroke="none"/>
+      <rect x="4.3" y="21.6" width=".8" height="4.6" stroke="none"/>
+    </g>
+    <g transform="translate(26.6 0)" stroke="#11161d" stroke-width=".5" stroke-linejoin="round">
+      <path d="M2.2 25.6 L1.3 29.6 M3.4 25.8 L4.3 29.6 M7.6 25.8 L7.1 29.6 M8.7 25.6 L10 29.2" fill="none" stroke="#11161d" stroke-width="1.9" stroke-linecap="round"/>
+      <path d="M2.2 25.6 L1.3 29.6 M3.4 25.8 L4.3 29.6 M7.6 25.8 L7.1 29.6 M8.7 25.6 L10 29.2" fill="none" stroke="#f1ede4" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M1 24.6 Q0.8 22 3 21.6 L7.4 21.4 Q8 19.6 9 19 L9.2 17.7 L9.9 18.7 L10.5 18.8 Q11.4 19.4 11.8 20.4 L12.4 20.9 L12.2 21.6 L10.8 21.9 Q10 22.6 9.6 24 Q9 26 7.6 26.2 L3 26.3 Q1.2 26.2 1 24.6 Z" fill="#f1ede4"/>
+      <path d="M1.25 23.4 Q1.1 21.95 3 21.75 L7.5 21.55 Q8.1 19.75 9.05 19.15 L9.25 18.1 L9.85 18.9 L10.5 19 Q11 19.3 11.15 19.8 L10.2 20.25 Q9.4 20.6 8.9 21.8 Q8.2 23.3 6 23.5 L2.6 23.7 Z" fill="#4a5562" stroke="none"/>
+      <path d="M1.6 22.6 Q-0.6 20.6 1 18.9 Q3.2 17.9 3.7 20.3 Q2.8 19.5 2.1 20.4 Q1.9 21.5 2.4 22.2 Z" fill="#4a5562"/>
+      <path d="M1.5 21.5 Q0.6 20.4 1.4 19.6" fill="none" stroke="#f1ede4" stroke-width=".45" stroke-linecap="round"/>
+      <circle cx="10.45" cy="19.95" r=".38" fill="#11161d" stroke="none"/><circle cx="12.3" cy="21.05" r=".4" fill="#11161d" stroke="none"/>
+      <rect x="4.3" y="21.6" width=".8" height="4.6" stroke="none"/>
+    </g>` },
 };
 export const DEFAULT_SYMBOL = 'experimental';
 export const symbolOf = (id) => SYMBOLS[id] || SYMBOLS[DEFAULT_SYMBOL];
